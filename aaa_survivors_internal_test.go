@@ -61,20 +61,9 @@ func (loadFailsStore) Load(context.Context, string) ([]byte, error) {
 	return nil, errors.New("the disk is gone")
 }
 
-// server.go:743. A join the server cannot open a document for is refused, and
-// the session ends with that error rather than going on with no document.
-func TestASessionWhoseDocumentCannotBeOpenedIsRefused(t *testing.T) {
-	srv := NewServer(Config{Store: loadFailsStore{NewMemoryStore()}})
-	t.Cleanup(func() { _ = srv.Close(context.Background()) })
-	c := &scriptedCarrier{ctx: promptCtx(t), hangsUp: true, in: []scripted{
-		{kind: kindJoin, msg: joinMsg{Document: "doc", Site: 1}},
-	}}
-	noPanicS(t, "session", func() {
-		if err := srv.session(c); err == nil {
-			t.Error("a session for a document the store cannot read ended without an error")
-		}
-	})
-}
+// server.go:743 is held by TestAJoinWithoutADocumentStartsNothingForIt, in
+// aaa_goroutine_panic_internal_test.go: the mutant dies in a goroutine, which
+// noPanicS cannot recover.
 
 // server.go:910. A participant that joins is answered with the state it joined:
 // Join returns on the welcome, so one that is never queued is a join that waits

@@ -167,6 +167,12 @@ func (o openFails) open(context.Context) (carrierConn, error) {
 func TestStayJoinedKeepsAnAttemptThatFailedWithoutPanicking(t *testing.T) {
 	for _, at := range []string{"dial", "attach"} {
 		t.Run(at, func(t *testing.T) {
+			// rejoin.go:180. Without the guard on a failed attach the loop goes on
+			// with no carrier and starts a goroutine that reads from it, which
+			// noPanicB cannot reach: the attach case runs in a child process.
+			if at == "attach" && !inChild(t, "TestStayJoinedKeepsAnAttemptThatFailedWithoutPanicking/attach") {
+				return
+			}
 			ctx, cancel := context.WithCancel(context.Background())
 			defer cancel()
 			srv := NewServer(Config{Store: NewMemoryStore()})
@@ -193,6 +199,7 @@ func TestStayJoinedKeepsAnAttemptThatFailedWithoutPanicking(t *testing.T) {
 			default:
 				t.Error("stayJoined returned without finishing the client")
 			}
+			settle()
 		})
 	}
 }
