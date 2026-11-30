@@ -90,7 +90,7 @@ jobs:
       # comparing this step with the gofmt step twenty lines above.
       - name: viaonly, the two rules a sibling-by-sibling defect needs
         run: |
-          go install github.com/go-fleettools/fleettools/cmd/viaonly@v0.149.0
+          go -C "${{ github.workspace }}/tools/viaonly" install github.com/go-fleettools/fleettools/cmd/viaonly
           viaonly="$(go env GOPATH)/bin/viaonly"
           "$viaonly" --wraps await --via '(*Peer).awaited' . || {
             echo "::error::a call reaches await without going through (*Peer).awaited — the shape of #247, #268 and #271"
@@ -129,7 +129,7 @@ jobs:
             echo "::error::shellcheck is not installed, and actionlint would skip it and pass"
             exit 1
           }
-          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+          go -C "${{ github.workspace }}/tools/actionlint" install github.com/rhysd/actionlint/cmd/actionlint
           "$(go env GOPATH)/bin/actionlint" -shellcheck="shellcheck -S error" .github/workflows/ci.yml
 
   # ⛔ THIS JOB COVERS THE ROOT MODULE ONLY. `./...` does not descend into a
@@ -147,8 +147,8 @@ jobs:
           go-version: 1.27.4
       - name: Install govulncheck and the gate that judges it
         run: |
-          go install golang.org/x/vuln/cmd/govulncheck@latest
-          go install github.com/go-fleettools/fleettools/cmd/vulngate@v0.149.0
+          go -C "${{ github.workspace }}/tools/govulncheck" install golang.org/x/vuln/cmd/govulncheck
+          go -C "${{ github.workspace }}/tools/viaonly" install github.com/go-fleettools/fleettools/cmd/vulngate
       - name: Scan, and judge the findings rather than the exit status
         run: |
           # govulncheck exits 0 over an advisory it decides this module does not
@@ -253,8 +253,8 @@ jobs:
       - run: go version
       - name: Install govulncheck and the gate that judges it
         run: |
-          go install golang.org/x/vuln/cmd/govulncheck@latest
-          go install github.com/go-fleettools/fleettools/cmd/vulngate@v0.149.0
+          go -C "${{ github.workspace }}/tools/govulncheck" install golang.org/x/vuln/cmd/govulncheck
+          go -C "${{ github.workspace }}/tools/viaonly" install github.com/go-fleettools/fleettools/cmd/vulngate
       - name: Scan this module, and judge the findings rather than the exit status
         working-directory: ${{ matrix.mod }}
         run: |
