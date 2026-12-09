@@ -577,7 +577,7 @@ jobs:
           # silence, exactly as `vulngate@v0.7.0` did for six hours on 2026-10-11
           # before that manager was written. The fix is a second customManager for
           # npx specifiers in the org preset, not a sentence here.
-          npx --yes @puppeteer/browsers@3.3.1 install chrome@149.0.7827.22 > chrome.txt
+          npx --yes @puppeteer/browsers@3.3.2 install chrome@149.0.7827.22 > chrome.txt
           cat chrome.txt
           # ⛔ This install can exit 0 and write NOTHING. Measured on node 26.13.0
           # in #256, where it did exactly that in four seconds, printing nothing on
